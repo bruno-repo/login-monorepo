@@ -9,12 +9,24 @@ import { useState } from 'react';
 import { LoginResponse } from '../../../../libs/shared-types/src/index';
 
 export function App() {
-  const [user, setUser] = useState<LoginResponse['user'] | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState<LoginResponse['user'] | null>(() => {
+    const storedUser = localStorage.getItem('userInfo');
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    return !!localStorage.getItem('authToken');
+  });
 
   const handleLoginSuccess = (response: LoginResponse) => {
-    setUser(response.user || null);
+    const userInfo = response.user || null;
+    setUser(userInfo);
     setIsLoggedIn(true);
+    
+    // Store user info in localStorage
+    if (userInfo) {
+      localStorage.setItem('userInfo', JSON.stringify(userInfo));
+    }
+    
     console.log('Login successful:', response);
   };
 
@@ -24,6 +36,7 @@ export function App() {
 
   const handleLogout = () => {
     localStorage.removeItem('authToken');
+    localStorage.removeItem('userInfo');
     setUser(null);
     setIsLoggedIn(false);
   };
