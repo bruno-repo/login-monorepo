@@ -34,7 +34,6 @@ export function LoginForm({ onLoginSuccess, onLoginError }: LoginFormProps) {
     try {
       // Client-side validation
       const validation = validateLoginRequest(formData);
-      console.log("formdata", formData);
       if (!validation.isValid) {
         setErrors(validation.errors);
         setIsLoading(false);
@@ -42,7 +41,7 @@ export function LoginForm({ onLoginSuccess, onLoginError }: LoginFormProps) {
       }
 
       // Send login request to backend
-      const response = await fetch('http://0.0.0.0:3000/api/login', {
+      const response = await fetch('http://localhost:3000/api/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

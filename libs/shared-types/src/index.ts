@@ -38,8 +38,6 @@ export const validatePassword = (password: string): boolean => {
 export const validateLoginRequest = (request: LoginRequest): { isValid: boolean; errors: string[] } => {
   const errors: string[] = [];
 
-  console.log("request", request);
-  console.log("request.email", !request.email);
   
   if (!request.email) {
     errors.push('Email is required');
