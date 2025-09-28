@@ -128,18 +128,6 @@ export function LoginForm({ onLoginSuccess, onLoginError }: LoginFormProps) {
         </button>
       </form>
 
-      <div className="test-credentials">
-        <strong>Test Credentials:</strong>
-        <br />
-        Email: user@example.com
-        <br />
-        Password: password123
-        <br />
-        <br />
-        Email: admin@example.com
-        <br />
-        Password: admin123
-      </div>
     </div>
   );
 }

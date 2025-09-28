@@ -43,7 +43,18 @@ export function App() {
 
   const handleRegisterSuccess = (data: any) => {
     console.log('Registration successful:', data);
-    // TODO: Handle successful registration (e.g., redirect to login or auto-login)
+    
+    // Auto-login the user after successful registration
+    if (data.user) {
+      setUser(data.user);
+      setIsLoggedIn(true);
+      
+      // Store user info and token in localStorage
+      localStorage.setItem('userInfo', JSON.stringify(data.user));
+      // Generate a simple token for the new user
+      const token = `token_${data.user.id}_${Date.now()}`;
+      localStorage.setItem('authToken', token);
+    }
   };
 
   const handleRegisterError = (error: string) => {
@@ -95,9 +106,13 @@ export function App() {
           element={
             <div>
               {isLoggedIn ? (
-                <div>
+                <div className="already-logged-in">
                   <h2>Already logged in as {user?.name || user?.email}</h2>
-                  <Link to="/">Go to Home</Link>
+                  <p>You are currently logged in and can access all features.</p>
+                  <div className="user-actions">
+                    <Link to="/" className="action-button">Go to Home</Link>
+                    <button onClick={handleLogout} className="action-button logout">Logout</button>
+                  </div>
                 </div>
               ) : (
                 <div>
@@ -118,9 +133,13 @@ export function App() {
           element={
             <div>
               {isLoggedIn ? (
-                <div>
+                <div className="already-logged-in">
                   <h2>Already logged in as {user?.name || user?.email}</h2>
-                  <Link to="/">Go to Home</Link>
+                  <p>You are currently logged in and can access all features.</p>
+                  <div className="user-actions">
+                    <Link to="/" className="action-button">Go to Home</Link>
+                    <button onClick={handleLogout} className="action-button logout">Logout</button>
+                  </div>
                 </div>
               ) : (
                 <div>

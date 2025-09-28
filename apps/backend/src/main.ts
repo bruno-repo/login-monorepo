@@ -1,5 +1,8 @@
 import express from 'express';
+import { PrismaClient } from '@prisma/client';
 import { LoginRequest, LoginResponse, validateLoginRequest } from '../../../libs/shared-types/src/index';
+
+const prisma = new PrismaClient();
 
 const host = process.env.HOST ?? '0.0.0.0';
 const port = process.env.PORT ? Number(process.env.PORT) : 3000;
@@ -24,28 +27,14 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Mock users database (in real app, use a proper database)
-const users = [
-  {
-    id: '1',
-    email: 'user@example.com',
-    password: 'password123', // In real app, hash passwords
-    name: 'John Doe'
-  },
-  {
-    id: '2',
-    email: 'admin@example.com',
-    password: 'admin123',
-    name: 'Admin User'
-  }
-];
+// Database is now managed by Prisma ORM
 
 app.get('/', (req, res) => {
   res.send({ message: 'Hello API' });
 });
 
 // Login endpoint
-app.post('/api/login', (req, res) => {
+app.post('/api/login', async (req, res) => {
   try {
     const loginData: LoginRequest = req.body;
 
@@ -59,8 +48,10 @@ app.post('/api/login', (req, res) => {
         errors: validation.errors
       } as LoginResponse);
     }
-    // Find user by email
-    const user = users.find(u => u.email === loginData.email);
+    // Find user by email using Prisma
+    const user = await prisma.user.findUnique({
+      where: { email: loginData.email }
+    });
     
     if (!user) {
       return res.status(401).json({
@@ -73,7 +64,7 @@ app.post('/api/login', (req, res) => {
     if (user.password !== loginData.password) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid email or password????'
+        message: 'Invalid email or password'
       } as LoginResponse);
     }
     
@@ -101,15 +92,95 @@ app.post('/api/login', (req, res) => {
   }
 });
 
+// Register endpoint
+app.post('/api/register', async (req, res) => {
+  try {
+    const { name, email, password, confirmPassword } = req.body;
+
+    // Basic validation
+    if (!name || !email || !password || !confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'All fields are required'
+      });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Passwords do not match'
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 6 characters'
+      });
+    }
+
+    // Check if user already exists using Prisma
+    const existingUser = await prisma.user.findUnique({
+      where: { email }
+    });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'User with this email already exists'
+      });
+    }
+
+    // Create new user using Prisma
+    const newUser = await prisma.user.create({
+      data: {
+        email,
+        password, // In real app, hash passwords
+        name
+      }
+    });
+
+    // Return success response (without password)
+    return res.status(201).json({
+      success: true,
+      message: 'Registration successful',
+      user: {
+        id: newUser.id,
+        email: newUser.email,
+        name: newUser.name
+      }
+    });
+
+  } catch (error) {
+    console.error('Registration error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Internal server error'
+    });
+  }
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
-app.listen(port, host, () => {
+app.listen(port, host, async () => {
   console.log(`[ ready ] http://${host}:${port}`);
   console.log(`[ endpoints ]`);
   console.log(`  GET  / - Hello API`);
   console.log(`  POST /api/login - Login endpoint`);
+  console.log(`  POST /api/register - Register endpoint`);
   console.log(`  GET  /api/health - Health check`);
+  console.log(`[ database ] SQLite with Prisma ORM`);
+});
+
+// Graceful shutdown
+process.on('SIGINT', async () => {
+  await prisma.$disconnect();
+  process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
+  await prisma.$disconnect();
+  process.exit(0);
 });

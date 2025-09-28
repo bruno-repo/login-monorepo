@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 interface RegisterFormData {
   name: string;
@@ -14,6 +14,7 @@ interface RegisterFormProps {
 }
 
 export function RegisterForm({ onRegisterSuccess, onRegisterError }: RegisterFormProps) {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState<RegisterFormData>({
     name: '',
     email: '',
@@ -77,14 +78,25 @@ export function RegisterForm({ onRegisterSuccess, onRegisterError }: RegisterFor
         return;
       }
 
-      // TODO: Send register request to backend
-      // For now, just simulate success
-      console.log('Register data:', formData);
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      onRegisterSuccess?.(formData);
+      // Send register request to backend
+      const response = await fetch('http://localhost:3000/api/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        onRegisterSuccess?.(result);
+        // Navigate to home page after successful registration
+        navigate('/');
+      } else {
+        setErrors([result.message]);
+        onRegisterError?.(result.message);
+      }
     } catch (error) {
       const errorMessage = 'Registration failed. Please try again.';
       setErrors([errorMessage]);
