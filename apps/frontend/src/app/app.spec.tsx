@@ -20,7 +20,7 @@ describe('App', () => {
       </BrowserRouter>
     );
     expect(
-      getAllByText(new RegExp('Welcome @org/frontend', 'gi')).length > 0
+      getAllByText(new RegExp('Welcome Bruno\'s Page', 'gi')).length > 0
     ).toBeTruthy();
   });
 });

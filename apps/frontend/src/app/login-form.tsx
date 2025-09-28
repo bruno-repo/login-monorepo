@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { LoginRequest, LoginResponse, validateLoginRequest } from '../../../../libs/shared-types/src/index';
 
 interface LoginFormProps {
@@ -72,7 +73,12 @@ export function LoginForm({ onLoginSuccess, onLoginError }: LoginFormProps) {
 
   return (
     <div className="login-form">
-      <h2>Login</h2>
+      <div className="form-header">
+        <Link to="/" className="back-button">
+          ← Back
+        </Link>
+        <h2>Login</h2>
+      </div>
       
       <form onSubmit={handleSubmit}>
         <div className="form-group">

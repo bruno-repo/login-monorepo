@@ -1,7 +1,8 @@
 // Uncomment this line to use CSS modules
 // import styles from './app.module.css';
-// import NxWelcome from './nx-welcome';
+import NxWelcome from './nx-welcome';
 import LoginForm from './login-form';
+import RegisterForm from './register-form';
 
 import { Route, Routes, Link } from 'react-router-dom';
 import { useState } from 'react';
@@ -27,25 +28,24 @@ export function App() {
     setIsLoggedIn(false);
   };
 
+  const handleRegisterSuccess = (data: any) => {
+    console.log('Registration successful:', data);
+    // TODO: Handle successful registration (e.g., redirect to login or auto-login)
+  };
+
+  const handleRegisterError = (error: string) => {
+    console.error('Registration error:', error);
+  };
+
   return (
     <div>
-
       {/* START: routes */}
       {/* These routes and navigation have been generated for you */}
       {/* Feel free to move and update them to fit your needs */}
       <br />
       <hr />
       <br />
-      <div role="navigation" className="navigation">
-        <ul>
-          <li>
-            <Link to="/">Home</Link>
-          </li>
-          <li>
-            <Link to="/login">Login</Link>
-          </li>
-        </ul>
-      </div>
+
       <Routes>
         <Route
           path="/"
@@ -58,19 +58,20 @@ export function App() {
                   <button onClick={handleLogout} className="logout-button">
                     Logout
                   </button>
+                  <NxWelcome title="@org/frontend" />
+
                 </div>
               ) : (
                 <div>
-                  <div className="welcome-container">
-                    <h1 className="welcome-title">Welcome to Our App</h1>
-                    <p className="welcome-subtitle">
-                      Please log in to access your account
-                    </p>
+                  <div className="auth-buttons">
+                    <Link to="/login" className="auth-button">
+                      Login
+                    </Link>
+                    <Link to="/register" className="auth-button">
+                      Register
+                    </Link>
                   </div>
-                  <LoginForm 
-                    onLoginSuccess={handleLoginSuccess}
-                    onLoginError={handleLoginError}
-                  />
+                  <NxWelcome title="Bruno's Page" />
                 </div>
               )}
             </div>
@@ -86,10 +87,38 @@ export function App() {
                   <Link to="/">Go to Home</Link>
                 </div>
               ) : (
-                <LoginForm 
-                  onLoginSuccess={handleLoginSuccess}
-                  onLoginError={handleLoginError}
-                />
+                <div>
+                  <div className="welcome-container">
+                    <h1 className="welcome-title">Login</h1>
+                  </div>
+                  <LoginForm 
+                    onLoginSuccess={handleLoginSuccess}
+                    onLoginError={handleLoginError}
+                  />
+                </div>
+              )}
+            </div>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <div>
+              {isLoggedIn ? (
+                <div>
+                  <h2>Already logged in as {user?.name || user?.email}</h2>
+                  <Link to="/">Go to Home</Link>
+                </div>
+              ) : (
+                <div>
+                  <div className="welcome-container">
+                    <h1 className="welcome-title">Register</h1>
+                  </div>
+                  <RegisterForm 
+                    onRegisterSuccess={handleRegisterSuccess}
+                    onRegisterError={handleRegisterError}
+                  />
+                </div>
               )}
             </div>
           }
