@@ -1,6 +1,7 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
 import { LoginRequest, LoginResponse, validateLoginRequest } from '../../../libs/shared-types/src/index';
+import { PasswordUtils } from './utils/password';
 
 const prisma = new PrismaClient();
 
@@ -60,8 +61,9 @@ app.post('/api/login', async (req, res) => {
       } as LoginResponse);
     }
     
-    // Check password (in real app, compare hashed passwords)
-    if (user.password !== loginData.password) {
+    // Check password by comparing with hashed password
+    const isValidPassword = await PasswordUtils.compare(loginData.password, user.password);
+    if (!isValidPassword) {
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password'
@@ -130,11 +132,14 @@ app.post('/api/register', async (req, res) => {
       });
     }
 
+    // Hash the password before storing
+    const hashedPassword = await PasswordUtils.hash(password);
+
     // Create new user using Prisma
     const newUser = await prisma.user.create({
       data: {
         email,
-        password, // In real app, hash passwords
+        password: hashedPassword,
         name
       }
     });
